@@ -22,17 +22,6 @@
 * **Tetap di MySQL:** Seluruh data transaksional dan master (`posyandu`, `pengguna`, `balita`, `jadwal_posyandu`, `rujukan`, `rekap_bulanan`, `notifikasi`), termasuk tabel `kunjungan` sebagai sumber kebenaran operasional.
 * **Tidak disalin ke target:** Kolom sensitif `password_hash` dan `username` (pengguna), serta `nik`, `nama_ortu`, dan `no_wa_ortu` (balita), sesuai prinsip minimisasi data.
 
-## Struktur Folder
-
-* `mysql/source-schema-and-data/`: DDL `posyandu_stunting1` dan script data contoh di MySQL (`ddl_posyandu_stunting1.sql`, `01_data_contoh.sql`).
-* `migration/extraction/`: Query ekstraksi `kunjungan` (JOIN ke `jadwal_posyandu`) dan tabel referensi tanpa kolom sensitif (`01_ekstraksi_kunjungan.sql`).
-* `migration/transformation/`: Aturan transformasi (`02_transformasi.md`): `tanggal` + `jam_mulai` menjadi `waktu_kunjungan` (TIMESTAMPTZ, offset +07), ENUM menjadi TEXT + CHECK, JSON menjadi JSONB, dan pembuangan kolom sensitif.
-* `migration/loading/`: Script pemuatan data referensi dan `kunjungan_ts` ke TimescaleDB (`03_muat_timescaledb.sql`).
-* `target-dbms/structure/`: Script pembuatan database `posyandu_ts`, ekstensi `timescaledb`, tabel referensi, hypertable `kunjungan_ts` (chunk 3 bulan), serta indeks `(id_balita, waktu_kunjungan DESC)` dan `(id_jadwal)` (`04_skema_timescaledb.sql`).
-* `target-dbms/crud/`: Script pengujian Create, Read, Update, dan Delete (`05_crud.sql`).
-* `target-dbms/workload-query/`: Query workload runtun waktu (rentang waktu dengan `LAG()`, agregat `time_bucket`, `EXPLAIN (ANALYZE, BUFFERS)`) beserta query validasi sumber vs target (`06_workload_dan_validasi.sql`).
-* `evidence/screenshots/`: Bukti tangkapan layar hasil migrasi, CRUD, workload, dan validasi.
-
 ## Pemetaan Struktur Data
 
 | Sumber (MySQL) | Tujuan (TimescaleDB) | Transformasi |
