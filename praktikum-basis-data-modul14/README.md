@@ -1,6 +1,6 @@
 # Analisis Performa Query, Transaksi, dan Trade-Off DBMS
 
-**Proyek:** SiPosTing – Sistem Informasi Posyandu dan Pemantauan Stunting (`posyandu_stunting1`)  
+**Proyek:** SiPosTing – Sistem Informasi Posyandu dan Stunting 
 **Kelompok:** Kelompok Fedora (Kelas 1A, D4 TRPL Politeknik Negeri Madiun)  
 **DBMS Utama:** MySQL 8.4.3 (InnoDB, Laragon, phpMyAdmin)  
 **DBMS Tambahan:** TimescaleDB 2.32.1 di atas PostgreSQL 16 (Docker, DBeaver), kategori Time Series Database  
