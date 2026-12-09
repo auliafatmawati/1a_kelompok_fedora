@@ -9,26 +9,17 @@
 
 ## 1. Perbandingan Optimisasi Query (EXPLAIN & EXPLAIN ANALYZE)
 
-### 1.1 MySQL: Sebelum dan Sesudah Optimisasi
+###  MySQL: Sebelum dan Sesudah Optimisasi
 
 Workload yang diuji adalah membaca riwayat pengukuran satu balita berdasarkan rentang tanggal tertentu dengan menggabungkan tiga tabel, yaitu `kunjungan`, `balita`, dan `jadwal_posyandu`.
 
 Optimisasi dilakukan dengan mengganti pengambilan seluruh kolom menjadi enam kolom yang dibutuhkan, serta menambahkan indeks gabungan `idx_jadwal_tanggal` pada tabel `jadwal_posyandu` untuk membantu pencarian berdasarkan tanggal.
 
-| **Indikator** | **Sebelum Optimisasi** | **Sesudah Optimisasi** |
-|---|---|---|
-| Query | `SELECT *` dengan JOIN 3 tabel | 6 kolom spesifik dengan JOIN 3 tabel |
-| Access Type | ⬜ | ⬜ |
-| Indeks Digunakan | ⬜ | ⬜ (diharapkan menggunakan `idx_jadwal_tanggal`) |
-| Estimasi Rows | ⬜ | ⬜ |
-| Extra | ⬜ | ⬜ |
-| Waktu EXPLAIN ANALYZE | ⬜ ms | ⬜ ms |
-
 **Kesimpulan Optimisasi MySQL:**
 
 Optimisasi dilakukan untuk mengurangi jumlah kolom yang dibaca dan membantu pencarian berdasarkan rentang tanggal menggunakan indeks. Keberhasilan optimisasi dievaluasi berdasarkan perubahan access type, penggunaan indeks, estimasi jumlah baris, dan waktu eksekusi. Karena data pengujian hanya berjumlah delapan baris, perbedaan waktu eksekusi mungkin belum terlalu terlihat.
 
-### 1.2 TimescaleDB: Pembuktian Pemangkasan Chunk dan Indeks
+###  TimescaleDB: Pembuktian Pemangkasan Chunk dan Indeks
 
 Pengujian dilakukan pada tabel `kunjungan_ts` yang telah diubah menjadi hypertable dengan pembagian chunk berdasarkan waktu selama tiga bulan.
 
@@ -50,7 +41,7 @@ Indeks yang digunakan adalah `idx_kunjungan_balita_waktu` pada kolom `(id_balita
 
 Hasil pengujian menunjukkan bahwa TimescaleDB menggunakan Index Scan dan hanya memeriksa chunk yang relevan dengan rentang waktu yang diminta. Hal ini membuktikan bahwa mekanisme chunk pruning dan penggunaan indeks berjalan sesuai rancangan. Namun, waktu eksekusi 0,388 ms pada delapan baris belum cukup untuk membuktikan keunggulan performa dibandingkan MySQL. Manfaatnya diperkirakan lebih terasa ketika jumlah data meningkat, misalnya proyeksi 60.000 baris kunjungan per tahun dari 5.000 balita dengan rata-rata 12 kunjungan per tahun.
 
-### 1.3 Workload Deret Waktu yang Dijalankan di TimescaleDB
+###  Workload Deret Waktu yang Dijalankan di TimescaleDB
 
 Selain pencarian berdasarkan rentang waktu, TimescaleDB digunakan untuk melakukan analisis perkembangan berat badan balita dan menghitung rata-rata berat badan setiap bulan.
 
@@ -76,34 +67,7 @@ Selain pencarian berdasarkan rentang waktu, TimescaleDB digunakan untuk melakuka
 
 TimescaleDB dapat mengolah data pengukuran berdasarkan urutan waktu, menghitung perubahan berat badan dari kunjungan sebelumnya, serta menghasilkan rata-rata berat badan setiap bulan. Kedua workload dapat dilakukan langsung pada satu tabel hypertable tanpa harus menggabungkan tiga tabel seperti pada query rekap di MySQL.
 
-## 2. Ringkasan Pengujian Transaksi ACID (MySQL InnoDB)
-
-Pengujian transaksi dilakukan menggunakan phpMyAdmin pada database `posyandu_stunting1`. Pengujian bertujuan mengetahui kemampuan MySQL InnoDB dalam menjaga konsistensi dan keamanan perubahan data menggunakan COMMIT dan ROLLBACK.
-
-### 2.1 Transaksi Berhasil (UPDATE + COMMIT)
-
-Pengujian dilakukan dengan mengubah berat badan pada data kunjungan dengan `id_kunjungan = 8`.
-
-- **Hasil yang Diharapkan:** Berat badan berubah secara permanen dari 7.20 menjadi 7.25.
-- **Hasil Aktual:** ⬜ Isi berdasarkan hasil pengujian.
-
-### 2.2 Transaksi Dibatalkan (UPDATE + ROLLBACK)
-
-Pengujian dilakukan dengan mengubah berat badan menjadi 9.99, kemudian membatalkan perubahan menggunakan ROLLBACK.
-
-- **Hasil yang Diharapkan:** Perubahan menjadi 9.99 dibatalkan sehingga berat badan tetap 7.25.
-- **Hasil Aktual:** ⬜ Isi berdasarkan hasil pengujian.
-
-### 2.3 Beberapa Operasi (UPDATE + INSERT + COMMIT)
-
-Pengujian dilakukan dengan menambahkan satu jadwal Posyandu baru dengan jenis kegiatan Penimbangan Susulan dan satu data kunjungan baru dalam satu transaksi.
-
-- **Hasil yang Diharapkan:** Jadwal Posyandu dan data kunjungan tersimpan secara bersamaan sehingga jumlah data kunjungan bertambah dari delapan menjadi sembilan baris.
-- **Hasil Aktual:** ⬜ Isi berdasarkan hasil pengujian.
-
-Pembersihan data pengujian dilakukan dengan menghapus data kunjungan terlebih dahulu, kemudian jadwal Posyandu agar tidak melanggar aturan FOREIGN KEY.
-
-### 2.4 Kaitan dengan Sifat ACID
+###  Kaitan dengan Sifat ACID
 
 | **Sifat ACID** | **Pembuktian pada SiPosTing** |
 |---|---|
@@ -116,7 +80,7 @@ Pembersihan data pengujian dilakukan dengan menghapus data kunjungan terlebih da
 
 MySQL InnoDB mendukung pengelolaan transaksi melalui COMMIT dan ROLLBACK. Pengujian ini menunjukkan bahwa perubahan data dapat disimpan secara permanen atau dibatalkan sesuai kebutuhan. Dengan demikian, integritas dan konsistensi data kunjungan Posyandu dapat tetap dijaga.
 
-## 3. Evaluasi Trade-Off DBMS Tambahan (TimescaleDB)
+##  Evaluasi Trade-Off DBMS Tambahan (TimescaleDB)
 
 **Workload yang Ditangani TimescaleDB:**
 
@@ -150,21 +114,6 @@ Data tersebut tetap berada di MySQL karena membutuhkan integritas relasi yang ku
 
 Data sensitif seperti `password_hash`, `username`, `nik`, `nama_ortu`, dan `no_wa_ortu` tidak disalin ke TimescaleDB. Hal ini dilakukan untuk menerapkan prinsip minimisasi data dan least privilege sehingga database tambahan hanya menyimpan informasi yang diperlukan untuk analisis riwayat pengukuran.
 
-### 3.1 Hasil Validasi Migrasi Data
-
-Validasi dilakukan dengan membandingkan jumlah baris dan total nilai pengukuran antara MySQL dan TimescaleDB.
-
-| **Indikator** | **MySQL** | **TimescaleDB** | **Status** |
-|---|---:|---:|---|
-| Jumlah baris kunjungan | 8 | 8 | Sesuai |
-| Waktu paling awal | 2026-08-19 08:00:00 | 2026-08-19 08:00:00+07 | Sesuai |
-| Waktu paling akhir | 2026-11-18 08:00:00 | 2026-11-18 08:00:00+07 | Sesuai |
-| Total berat badan | 60.70 | 60.70 | Sesuai |
-| Total tinggi badan | 548.9 | 548.9 | Sesuai |
-
-**Kesimpulan Validasi Migrasi:**
-
-Berdasarkan hasil validasi, data kunjungan yang dimigrasikan dari MySQL ke TimescaleDB memiliki jumlah baris dan total nilai pengukuran yang sesuai. Hal ini menunjukkan bahwa proses migrasi data telah berjalan dengan baik dan tidak ditemukan perbedaan pada indikator yang diuji.
 
 ## 4. Kesimpulan Akhir
 
