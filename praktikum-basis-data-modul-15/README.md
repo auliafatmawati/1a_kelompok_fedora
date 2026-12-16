@@ -35,17 +35,6 @@
 
 SiPosTing mendukung kegiatan posyandu di tingkat desa, dari pendaftaran sampai pelaporan.
 
-```mermaid
-flowchart LR
-    A[Pendaftaran<br/>posyandu, pengguna, balita] --> B[Penjadwalan<br/>kegiatan posyandu]
-    B --> C[Penimbangan & pengukuran<br/>= kunjungan]
-    C --> D{Berisiko stunting<br/>atau stunting?}
-    D -- Ya --> E[Rujukan ke puskesmas]
-    D -- Tidak --> F
-    E --> F[Rekap bulanan]
-    F --> G[Notifikasi orang tua<br/>WhatsApp / Push]
-```
-
 | No | Proses bisnis | Penjelasan singkat |
 |---|---|---|
 | 1 | Pendaftaran | Pengguna (Ketua Posyandu, Anggota BKB, Kader, Petugas Puskesmas) terdaftar pada satu posyandu. Kader mendaftarkan balita beserta data orang tua. |
@@ -61,24 +50,7 @@ flowchart LR
 
 Setiap proses bisnis punya wadah data. Database `posyandu_stunting1` terdiri dari **8 tabel** dan **11 foreign key**.
 
-### 2.1 Diagram relasi
-
-```mermaid
-erDiagram
-    posyandu ||--o{ pengguna : "memiliki"
-    posyandu ||--o{ balita : "melayani"
-    posyandu ||--o{ jadwal_posyandu : "menetapkan"
-    posyandu ||--o{ rekap_bulanan : "direkap"
-    pengguna ||--o{ balita : "mendaftarkan"
-    pengguna ||--o{ kunjungan : "mencatat"
-    pengguna ||--o{ rekap_bulanan : "menyusun"
-    balita   ||--o{ kunjungan : "ditimbang"
-    jadwal_posyandu ||--o{ kunjungan : "dilaksanakan pada"
-    kunjungan ||--o| rujukan : "ditindaklanjuti"
-    balita   ||--o{ notifikasi : "menerima"
-```
-
-### 2.2 Tabel
+### 2.1 Tabel
 
 | Tabel | Fungsi | Kunci dan batasan penting |
 |---|---|---|
@@ -91,7 +63,7 @@ erDiagram
 | `rekap_bulanan` | Rekap jumlah ditimbang, berisiko, stunting | PK `id_rekap`; UNIQUE (`id_posyandu`, `tahun`, `bulan`); CHECK `bulan` 1–12; FK `id_posyandu`, `id_pengguna` |
 | `notifikasi` | Notifikasi jadwal/hasil via WhatsApp atau Push | PK `id_notif`; FK `id_balita` (CASCADE) |
 
-### 2.3 Foreign key
+### 2.2 Foreign key
 
 | Tabel anak | Kolom FK | Tabel induk | ON DELETE / ON UPDATE |
 |---|---|---|---|
