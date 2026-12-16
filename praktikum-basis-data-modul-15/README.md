@@ -154,18 +154,11 @@ Nama file mengikuti yang tertulis pada laporan.
 ```text
 .
 ├── mysql/
-│   ├── <skrip DDL MySQL>.sql        # Lampiran A: struktur 8 tabel + data contoh
-│   └── verifikasi-data.sql          # hitung baris tiap tabel
+│   ├── schema-mysql.sql               
 └── target-db/
-    ├── ddl-timescaledb.sql          # Lampiran B: kunjungan_ts + tabel referensi
-    ├── verifikasi-data.sql          # cek hypertable dan jumlah data
-    ├── crud-select.sql
-    ├── crud-insert.sql
-    ├── crud-update.sql
-    └── crud-delete.sql
+    ├── crud-timescaledb.sql          
+    ├── posyandu-migrasi.sql        
 ```
-
-> Catatan: di repositori GitHub, nama dan lokasi file bisa berbeda dari daftar di atas karena folder modul masih berkembang. Sesuaikan perintah dengan nama file yang ada.
 
 ### 4.3 Langkah 1 — Siapkan MySQL (sumber)
 
