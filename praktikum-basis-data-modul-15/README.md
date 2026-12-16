@@ -121,8 +121,6 @@ Indeks pada hypertable: (`id_balita`, `waktu_kunjungan DESC`).
 
 ### 4.2 Struktur repositori
 
-Nama file mengikuti yang tertulis pada laporan.
-
 ```text
 .
 ├── mysql/
