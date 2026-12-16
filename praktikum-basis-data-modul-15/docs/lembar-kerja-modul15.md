@@ -1,8 +1,7 @@
 # Lembar Kerja Praktikum — Modul 15
 
 **Dari Proses Bisnis ke Rancangan Basis Data dan Pembuktian CRUD**
-Kelompok Fedora · Proyek SiPosTing
-
+Kelompok Fedora · Proyek SiPosTing (Aplikasi Posyandu Pendeteksi Stunting Dini)
 ---
 
 ## A. Identitas Proyek Kelompok
